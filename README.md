@@ -13,13 +13,26 @@ cd UserInterface && npm run dev
 
 # Build
 ## Flatpak
+You may need to adjust the `publish.sh` beforehand.
+
 ### Prerequisites
-- org.freedesktop.Platform//23.08
-- org.freedesktop.Sdk//23.08
-- org.freedesktop.Sdk.Extension.dotnet8//23.08
+```bash
+# Install Flatpak
+sudo apt install flatpak flatpak-builder
+
+# Add the Flathub repository
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+# Add the GNOME runtime and SDK forx64
+flatpak install org.gnome.Sdk/x86_64/45
+flatpak install org.gnome.Platform/x86_64/45
+
+# Add the GNOME runtime and SDK for ARM64
+flatpak install org.gnome.Sdk/aarch64/45
+flatpak install org.gnome.Platform/aarch64/45
+```
 
 ### Commands
-- ``npm run build``
-- ``dotnet publish KHID.UI``
-- ``flatpak-builder Build --force-clean flatpak/media.laura.khid.json``
-- **Testing**: ``flatpak-builder --run Build flatpak/media.laura.khid.json KHID.UI``
+- ``dotnet restore KHID.UI``
+- ``cd publish``
+- ``./publish.sh``
