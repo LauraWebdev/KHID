@@ -57,6 +57,7 @@ function createMainWindow({ onStateChanged }) {
     }
     mainWindow.on('closed', () => {
         mainWindow = null;
+        app.quit();
     });
 
     if (DEV_SERVER_URL) {
@@ -102,7 +103,6 @@ if (!app.requestSingleInstanceLock()) {
         ipc = registerIpc({ getMainWindow: () => mainWindow, settings, scraper, queue });
 
         app.on('before-quit', () => scraper.dispose());
-        app.on('window-all-closed', () => app.quit());
         nativeTheme.on('updated', () => mainWindow?.setBackgroundColor(getBackgroundColor()));
 
         createMainWindow({ onStateChanged: () => ipc.sendWindowState() });
