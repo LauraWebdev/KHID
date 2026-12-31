@@ -13,14 +13,14 @@ async function downloadFile(fileUrl, destination, onProgress = () => {}) {
     let stallTimer = null;
     const watchForStall = () => {
         clearTimeout(stallTimer);
-        stallTimer = setTimeout(() => controller.abort(new Error('The download stalled.')), STALL_TIMEOUT);
+        stallTimer = setTimeout(() => controller.abort(new Error('The download stalled')), STALL_TIMEOUT);
     };
 
     try {
         watchForStall();
         const response = await net.fetch(fileUrl, { signal: controller.signal });
         if (!response.ok || !response.body) {
-            throw new Error(`The file server answered with HTTP ${response.status}.`);
+            throw new Error(`The file server answered with HTTP ${response.status}`);
         }
 
         const total = Number(response.headers.get('content-length')) || 0;

@@ -4,11 +4,18 @@
 
 A desktop app to download media from downloads.khinsider.com, built with Electron and Vue.
 
-## How it reads khinsider
+## Tags and cover
 
-khinsider only serves its pages to real browsers (everything else gets a Cloudflare challenge), so KHID reads the album and song pages in a browser window of its own. The window stays hidden. If khinsider asks for a check, the window shows up so you can finish it, and hides again afterwards.
+When adding an album, the album, artist and genre tags of its songs can be overridden. Fields left empty keep what the files already have. The cover can be replaced with one of khinsider's album images or an image file of your own (JPEG or PNG). Tags and covers are written for MP3 and FLAC.
 
-The audio files are then downloaded directly from khinsider's file servers.
+## Keyboard shortcuts
+
+| Shortcut | Action         |
+| -------- | -------------- |
+| `Ctrl+N` | Add Soundtrack |
+| `Ctrl+,` | Preferences    |
+| `F10`    | Main Menu      |
+| `Ctrl+Q` | Quit           |
 
 ## Development
 
@@ -17,7 +24,7 @@ Requires [Node.js](https://nodejs.org/) 22.12 or newer.
 ```sh
 npm install
 
-# Starts the Vite dev server and opens the app on it
+# Starts the Vite dev server
 npm run dev
 
 # Runs the app with the built UI
@@ -38,7 +45,7 @@ npm start
 
 | Folder         | Description                                                    |
 | -------------- | -------------------------------------------------------------- |
-| `src/main`     | Main process: khinsider reader, download queue, settings       |
+| `src/main`     | Main process: khinsider reader, download queue, tags, settings |
 | `src/preload`  | The bridge between the UI and the main process (`window.khid`) |
 | `src/renderer` | The Vue UI                                                     |
 | `build`        | Icons for the packaged app                                     |
@@ -46,7 +53,6 @@ npm start
 ## Build
 
 ```sh
-# Builds the UI and packages the app for the current platform into ./release
 npm run dist
 ```
 
@@ -78,6 +84,6 @@ flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.f
 flatpak install flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08 org.electronjs.Electron2.BaseApp//26.08
 ```
 
-## Settings
+## Credits
 
-Settings are stored in `settings.json` in the app's data folder (`%APPDATA%\KHID` on Windows, `~/.config/KHID` on Linux, `~/Library/Application Support/KHID` on macOS).
+The icons in `src/renderer/assets/icons` come from the [Adwaita icon theme](https://gitlab.gnome.org/GNOME/adwaita-icon-theme) by the GNOME Project (CC BY-SA 3.0). The UI font is [Inter](https://rsms.me/inter/) (SIL Open Font License 1.1).

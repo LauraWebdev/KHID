@@ -1,17 +1,28 @@
 <template>
-    <div class="wrapper">
+    <div
+        class="wrapper"
+        :style="{ maxWidth: `${maxWidth}px` }"
+    >
         <slot />
     </div>
 </template>
 
-<script setup></script>
+<script setup>
+defineProps({
+    maxWidth: {
+        type: Number,
+        default: 600,
+    },
+});
+</script>
 
 <style lang="scss" scoped>
 .wrapper {
-    width: calc(100% - 20px);
-    max-width: 650px;
+    width: 100%;
     margin: 0 auto;
-    display: grid;
-    align-items: flex-start;
+    padding: 24px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 </style>

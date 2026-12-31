@@ -1,5 +1,8 @@
 <template>
-    <header>
+    <header
+        class="app-header"
+        :class="{ 'window-handle': windowHandle }"
+    >
         <nav>
             <slot name="leftActions" />
         </nav>
@@ -14,30 +17,44 @@
 defineProps({
     title: {
         type: String,
-        required: true,
+        default: '',
+    },
+    windowHandle: {
+        type: Boolean,
+        default: false,
     },
 });
 </script>
 
 <style lang="scss" scoped>
-header {
-    position: relative;
-    z-index: 10;
+.app-header {
+    flex: none;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
     align-items: center;
-    gap: 15px;
-    background: var(--color-base-800);
-    padding: 8px;
-    box-shadow: 0px -1px 6px 1px var(--color-base-950);
-    user-select: none;
-    -webkit-user-select: none;
-    cursor: default;
-    height: 50px;
+    gap: 6px;
+    min-height: 47px;
+    padding: 6px 7px 7px;
+
+    &.window-handle {
+        -webkit-app-region: drag;
+
+        & nav > :deep(*) {
+            -webkit-app-region: no-drag;
+        }
+    }
+
+    & .title {
+        padding: 0 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 
     & nav {
         display: flex;
-        gap: 5px;
+        gap: 6px;
         align-items: center;
 
         &:nth-child(3) {

@@ -3,7 +3,6 @@ const KHINSIDER_ORIGIN = `https://${KHINSIDER_HOST}`;
 const ALBUM_PATH = '/game-soundtracks/album/';
 const ALBUM_URL_PREFIX = `${KHINSIDER_ORIGIN}${ALBUM_PATH}`;
 
-// Accepts an album URL (with or without https://), a song URL or a bare album ID
 function getAlbumSlug(urlOrSlug) {
     if (typeof urlOrSlug !== 'string') return null;
 

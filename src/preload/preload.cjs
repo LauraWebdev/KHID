@@ -1,7 +1,5 @@
-// Bridge between the UI and the main process (see src/main/ipc.js)
 const { contextBridge, ipcRenderer } = require('electron');
 
-// Returns a function that removes the listener again
 function on(channel, callback) {
     const listener = (_event, payload) => callback(payload);
     ipcRenderer.on(channel, listener);
@@ -11,6 +9,12 @@ function on(channel, callback) {
 contextBridge.exposeInMainWorld('khid', {
     getAppInfo: () => ipcRenderer.invoke('app:info'),
     openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
+
+    getWindowState: () => ipcRenderer.invoke('window:get-state'),
+    minimizeWindow: () => ipcRenderer.invoke('window:minimize'),
+    toggleMaximizeWindow: () => ipcRenderer.invoke('window:toggle-maximize'),
+    closeWindow: () => ipcRenderer.invoke('window:close'),
+    onWindowStateChanged: (callback) => on('window:state', callback),
 
     getSettings: () => ipcRenderer.invoke('settings:get-all'),
     setSetting: (key, value) => ipcRenderer.invoke('settings:set', key, value),
@@ -23,6 +27,7 @@ contextBridge.exposeInMainWorld('khid', {
     addToQueue: (request) => ipcRenderer.invoke('queue:add', request),
     clearDoneFromQueue: () => ipcRenderer.invoke('queue:clear-done'),
     retryFailedInQueue: () => ipcRenderer.invoke('queue:retry-failed'),
+    retryInQueue: (id) => ipcRenderer.invoke('queue:retry', id),
     onQueueUpdated: (callback) => on('queue:updated', callback),
     onQueueItemChanged: (callback) => on('queue:item', callback),
 });

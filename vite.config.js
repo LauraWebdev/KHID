@@ -5,7 +5,6 @@ import vue from '@vitejs/plugin-vue';
 
 const rendererRoot = fileURLToPath(new URL('./src/renderer', import.meta.url));
 
-// The dev server needs a websocket connection, which the CSP of the built app doesn't allow
 const allowDevServerConnection = {
     name: 'khid-dev-csp',
     apply: 'serve',
@@ -15,7 +14,6 @@ const allowDevServerConnection = {
 // https://vite.dev/config/
 export default defineConfig({
     root: rendererRoot,
-    // The built app is loaded from the file system
     base: './',
     plugins: [vue(), allowDevServerConnection],
     resolve: {
@@ -30,5 +28,8 @@ export default defineConfig({
     server: {
         port: 5173,
         strictPort: true,
+        fs: {
+            allow: [fileURLToPath(new URL('.', import.meta.url))],
+        },
     },
 });

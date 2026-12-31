@@ -3,7 +3,6 @@ import path from 'node:path';
 
 const FILE_NAME = 'settings.json';
 
-// Settings are a flat list of keys like "output.defaultPath", stored as JSON
 class Settings {
     #filePath;
     #values = {};

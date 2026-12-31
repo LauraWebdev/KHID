@@ -1,47 +1,62 @@
 <template>
-    <div class="app-spinner">
-        <span class="icon ri-loader-5-line rotating"></span>
-        <span class="icon ri-circle-line static"></span>
-    </div>
+    <svg
+        class="app-spinner"
+        :width="size"
+        :height="size"
+        viewBox="0 0 16 16"
+        role="img"
+        aria-label="Loading"
+    >
+        <circle
+            class="track"
+            cx="8"
+            cy="8"
+            r="6"
+        />
+        <circle
+            class="arc"
+            cx="8"
+            cy="8"
+            r="6"
+        />
+    </svg>
 </template>
 
-<script setup></script>
+<script setup>
+defineProps({
+    size: {
+        type: Number,
+        default: 16,
+    },
+});
+</script>
 
 <style lang="scss" scoped>
 .app-spinner {
-    width: 32px;
-    height: 32px;
-    position: relative;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    animation: rotation 1.2s linear infinite;
 
-    & .icon {
-        position: absolute;
-        width: 48px;
-        height: 48px;
-        display: flex;
-        top: -8px;
-        left: -8px;
-
-        &.rotating {
-            align-items: flex-start;
-            justify-content: flex-end;
-            font-size: 32px;
-            animation: rotation 1s linear infinite;
-        }
-        &.static {
-            align-items: center;
-            justify-content: center;
-            font-size: 34px;
-            opacity: 0.1;
-        }
+    & .track {
+        opacity: 0.15;
+    }
+    & .arc {
+        stroke-dasharray: 9.4 28.3;
+        animation: length 2.4s ease-in-out infinite;
     }
 }
 
 @keyframes rotation {
-    0% {
-        transform: rotate(0deg);
-    }
     100% {
         transform: rotate(360deg);
+    }
+}
+@keyframes length {
+    50% {
+        stroke-dasharray: 22 15.7;
     }
 }
 </style>

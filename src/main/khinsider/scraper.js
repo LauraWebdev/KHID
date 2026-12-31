@@ -3,8 +3,6 @@ import { ALBUM_URL_PREFIX, getAlbumSlug, getAlbumUrl, isKhinsiderUrl, isSongUrl 
 import { normalizeAlbum, normalizeSongFiles } from './normalize.js';
 import { probePage, readAlbumPage, readSongFiles } from './page-scripts.js';
 
-// khinsider answers non-browser requests with a Cloudflare challenge
-// Pages are read in a hidden browser window, shown only when a check has to be passed
 const PARTITION = 'persist:khinsider';
 const POLL_INTERVAL = 300;
 const LOAD_TIMEOUT = 30_000;
@@ -38,14 +36,14 @@ class KhinsiderScraper {
         return this.#enqueue(async () => {
             const albumUrl = getAlbumUrl(urlOrSlug);
             if (!albumUrl) {
-                throw new KhinsiderError('invalid', 'Enter a khinsider album URL or album ID.');
+                throw new KhinsiderError('invalid', 'Enter a khinsider album link or album ID');
             }
 
             await this.#open(albumUrl);
 
             const album = normalizeAlbum(await this.#run(readAlbumPage));
             if (!album || album.songs.length === 0) {
-                throw new KhinsiderError('empty', 'No songs found on this album page.');
+                throw new KhinsiderError('empty', 'No songs found on this album page');
             }
             console.log(`[Scraper] ${album.title}: ${album.songs.length} songs, formats: ${album.formats.join(', ')}`);
             return album;
@@ -55,12 +53,11 @@ class KhinsiderScraper {
     getSongFiles(songUrl) {
         return this.#enqueue(async () => {
             if (!isSongUrl(songUrl)) {
-                throw new KhinsiderError('invalid', 'Not a khinsider song URL.');
+                throw new KhinsiderError('invalid', 'Not a khinsider song URL');
             }
             const albumUrl = `${ALBUM_URL_PREFIX}${getAlbumSlug(songUrl)}`;
 
             for (let attempt = 0; attempt < 2; attempt++) {
-                // Song pages are fetched from within a khinsider page
                 if (attempt > 0 || !this.#isOnKhinsider()) {
                     await this.#open(albumUrl);
                 }
@@ -69,12 +66,12 @@ class KhinsiderScraper {
                 if (result?.ok) {
                     return normalizeSongFiles(result.files);
                 }
-                // Blocked: open the album again and retry once
+                // Blocked: try again once
                 if (!result?.blocked || attempt > 0) {
-                    throw new KhinsiderError('song-page', `The song page answered with HTTP ${result?.status ?? '?'}.`);
+                    throw new KhinsiderError('song-page', `The song page answered with HTTP ${result?.status ?? '?'}`);
                 }
             }
-            throw new KhinsiderError('song-page', "Couldn't read the song page.");
+            throw new KhinsiderError('song-page', 'Couldn\'t read the song page');
         });
     }
 
@@ -86,7 +83,6 @@ class KhinsiderScraper {
         this.#window = null;
     }
 
-    // Run page operations one at a time (single window)
     #enqueue(task) {
         const run = this.#pending.then(task, task);
         this.#pending = run.catch(() => {});
@@ -95,7 +91,7 @@ class KhinsiderScraper {
 
     #getWindow() {
         if (this.#disposed) {
-            throw new KhinsiderError('cancelled', 'KHID is closing.');
+            throw new KhinsiderError('cancelled', 'KHID is closing');
         }
         if (this.#window && !this.#window.isDestroyed()) {
             return this.#window;
@@ -119,7 +115,6 @@ class KhinsiderScraper {
                 sandbox: true,
                 contextIsolation: true,
                 nodeIntegration: false,
-                // Keep the page running at full speed while the window is hidden
                 backgroundThrottling: false,
             },
         });
@@ -149,7 +144,6 @@ class KhinsiderScraper {
         return this.#getWindow().webContents.executeJavaScript(source, true);
     }
 
-    // Load a khinsider page and wait until it shows an album
     async #open(url) {
         const window = this.#getWindow();
         const { webContents } = window;
@@ -164,7 +158,6 @@ class KhinsiderScraper {
         };
         webContents.on('did-fail-load', onFailLoad);
 
-        // The window shows the previous album until the new page has loaded
         let navigated = false;
         const onNavigate = () => {
             navigated = true;
@@ -182,23 +175,22 @@ class KhinsiderScraper {
                 await sleep(POLL_INTERVAL);
 
                 if (this.#disposed || window.isDestroyed()) {
-                    throw new KhinsiderError('cancelled', 'KHID is closing.');
+                    throw new KhinsiderError('cancelled', 'KHID is closing');
                 }
                 if (this.#cancelled) {
-                    throw new KhinsiderError('cancelled', 'The khinsider check was cancelled.');
+                    throw new KhinsiderError('cancelled', 'The khinsider check was cancelled');
                 }
                 if (loadError) {
-                    throw new KhinsiderError('network', `Couldn't reach khinsider (${loadError}).`);
+                    throw new KhinsiderError('network', `Couldn\'t reach khinsider (${loadError})`);
                 }
 
-                // Fails while navigating, retried on the next round
                 const state = navigated ? await this.#run(probePage).catch(() => 'loading') : 'loading';
 
                 if (state === 'album') {
                     return;
                 }
                 if (state === 'missing') {
-                    throw new KhinsiderError('not-found', 'Album not found.');
+                    throw new KhinsiderError('not-found', 'Album not found. Check the link or ID and try again');
                 }
 
                 if (state === 'blocked') {
@@ -211,10 +203,10 @@ class KhinsiderScraper {
                         this.#onVerification(true);
                     }
                     if (Date.now() - blockedSince > VERIFICATION_TIMEOUT) {
-                        throw new KhinsiderError('blocked', "khinsider didn't let KHID in. Try again in a moment.");
+                        throw new KhinsiderError('blocked', 'khinsider didn\'t let KHID in. Try again in a moment');
                     }
                 } else if (!verifying && Date.now() - startedAt > LOAD_TIMEOUT) {
-                    throw new KhinsiderError('timeout', 'khinsider took too long to answer.');
+                    throw new KhinsiderError('timeout', 'khinsider took too long to answer');
                 }
             }
         } finally {

@@ -1,64 +1,49 @@
 <template>
-    <Wrapper>
-        <div class="download-queue">
-            <div
-                class="queue-empty"
-                v-if="queue.length === 0"
-            >
-                <span class="icon ri-file-download-line"></span>
-                <h1>Queue is empty</h1>
-                <p>Add media to the queue to start downloading</p>
-            </div>
-            <AppList v-if="queue.length > 0">
+    <AppStatusPage
+        v-if="groups.length === 0"
+        icon="folder-download"
+        title="No Downloads"
+        description="Add a soundtrack to start downloading"
+    >
+        <button
+            class="suggested pill"
+            @click="emit('add')"
+        >
+            Add Soundtrack…
+        </button>
+    </AppStatusPage>
+    <Wrapper v-else>
+        <AppGroup
+            v-for="group in groups"
+            :key="group.id"
+            :title="group.title"
+            :description="describe(group)"
+        >
+            <AppList>
                 <AppListQueueItemRow
-                    v-for="item in queue"
+                    v-for="item in group.items"
                     :key="item.id"
                     :queue-item="item"
                 />
             </AppList>
-        </div>
+        </AppGroup>
     </Wrapper>
 </template>
 
 <script setup>
 import Wrapper from '@/components/Wrapper.vue';
+import AppGroup from '@/components/AppGroup.vue';
 import AppList from '@/components/AppList.vue';
 import AppListQueueItemRow from '@/components/AppListQueueItemRow.vue';
+import AppStatusPage from '@/components/AppStatusPage.vue';
 import { useQueue } from '@/lib/queue';
 
-const { items: queue } = useQueue();
+const emit = defineEmits(['add']);
+
+const { groups } = useQueue();
+
+const describe = (group) => {
+    const done = group.items.filter((item) => item.state === 'done').length;
+    return `${done} of ${group.items.length} ${group.items.length === 1 ? 'song' : 'songs'} downloaded`;
+};
 </script>
-
-<style lang="scss" scoped>
-.download-queue {
-    margin: 30px 0;
-
-    & .queue-empty {
-        padding: 50px 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-
-        & .icon {
-            width: 48px;
-            height: 48px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 40px;
-            color: var(--color-base-500);
-            margin-bottom: 15px;
-        }
-        & h1 {
-            font-size: 1.75rem;
-        }
-        & p {
-            color: var(--color-base-500);
-            line-height: 1.5rem;
-            text-align: center;
-        }
-    }
-}
-</style>

@@ -11,7 +11,6 @@ export default [
     ...vue.configs['flat/essential'],
     prettier,
     {
-        // The Electron main process and the build scripts run in Node
         files: ['src/main/**', 'scripts/**', 'test/**', '*.js'],
         languageOptions: {
             globals: globals.node,

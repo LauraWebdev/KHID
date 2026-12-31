@@ -2,11 +2,10 @@ import { createApp } from 'vue';
 import App from './App.vue';
 
 import './assets/reset.scss';
-import '@fontsource-variable/manrope';
-import 'remixicon/fonts/remixicon.css';
+import '@fontsource-variable/inter';
 import './assets/colors.scss';
 import './assets/app.scss';
 import './assets/buttons.scss';
-import router from '@/router';
+import tooltip from '@/directives/tooltip';
 
-createApp(App).use(router).mount('#app');
+createApp(App).directive('tooltip', tooltip).mount('#app');

@@ -1,5 +1,12 @@
 <template>
-    <dialog ref="dialog">
+    <dialog
+        ref="dialog"
+        class="app-dialog"
+        :style="{ '--width': `${width}px` }"
+        :aria-label="label || title"
+        @cancel="handleCancel"
+        @close="emit('close')"
+    >
         <AppHeader
             v-if="header"
             :title="title"
@@ -8,12 +15,21 @@
                 <slot name="leftActions" />
             </template>
             <template #rightActions>
-                <slot name="rightActions" />
+                <slot name="rightActions">
+                    <button
+                        v-if="closeButton"
+                        class="plain window-button"
+                        v-tooltip="'Close'"
+                        @click="closeDialog"
+                    >
+                        <span><AppIcon name="window-close" /></span>
+                    </button>
+                </slot>
             </template>
         </AppHeader>
         <slot name="header" />
 
-        <main :class="{ padding: contentPadding }">
+        <main>
             <slot name="default" />
         </main>
     </dialog>
@@ -22,10 +38,11 @@
 <script setup>
 import { ref } from 'vue';
 import AppHeader from '@/components/AppHeader.vue';
+import AppIcon from '@/components/AppIcon.vue';
 
 const dialog = ref(null);
 
-defineProps({
+const props = defineProps({
     header: {
         type: Boolean,
         default: false,
@@ -34,17 +51,34 @@ defineProps({
         type: String,
         required: false,
     },
-    contentPadding: {
+    label: {
+        type: String,
+        default: '',
+    },
+    width: {
+        type: Number,
+        default: 480,
+    },
+    closeButton: {
+        type: Boolean,
+        default: false,
+    },
+    canClose: {
         type: Boolean,
         default: true,
     },
 });
+
+const emit = defineEmits(['close']);
 
 const openDialog = () => {
     dialog.value.showModal();
 };
 const closeDialog = () => {
     dialog.value.close();
+};
+const handleCancel = (event) => {
+    if (!props.canClose) event.preventDefault();
 };
 
 defineExpose({
@@ -54,27 +88,43 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-dialog {
-    background: var(--color-base-900);
-    border: 0;
-    color: var(--color-base-100);
+.app-dialog {
+    width: min(var(--width), 100vw - 24px);
+    max-width: none;
+    max-height: calc(100vh - 48px);
     padding: 0;
-    width: calc(100% - 50px);
-    max-width: 550px;
-    border-radius: 6px;
-    box-shadow: 0px 6px 32px 4px rgba(0, 0, 0, 0.4);
+    border: 0;
+    border-radius: 15px;
+    background: var(--dialog-bg-color);
+    color: var(--window-fg-color);
+    box-shadow: var(--dialog-shadow);
+    outline: 1px solid var(--dialog-outline-color);
+    outline-offset: -1px;
+    overflow: hidden;
+    -webkit-app-region: no-drag;
 
+    &[open] {
+        display: flex;
+        flex-direction: column;
+        animation: var(--transition) open;
+    }
     &::backdrop {
-        background: rgba(0, 0, 0, 0.4);
+        background: var(--dialog-backdrop-color);
     }
 
     & main {
-        max-height: 70vh;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
         overflow-y: auto;
+    }
+}
 
-        &.padding {
-            padding: 20px 10px;
-        }
+@keyframes open {
+    0% {
+        opacity: 0;
+        transform: scale(0.9);
     }
 }
 </style>

@@ -1,13 +1,7 @@
-// Functions that run inside the khinsider page, not in the main process
-// They are sent over as source text, so each one must be self-contained
-
-// What the window is currently showing
 function probePage() {
     if (document.querySelector('#songlist')) return 'album';
     if (document.readyState === 'loading') return 'loading';
-    // khinsider layout without a song list: "No such album"
     if (document.querySelector('#pageContent')) return 'missing';
-    // Not a khinsider page, e.g. a Cloudflare check
     return 'blocked';
 }
 
@@ -30,15 +24,22 @@ function readAlbumPage() {
         songs.push({ title: anchor.textContent.trim(), url });
     }
 
+    const covers = [];
+    for (const anchor of document.querySelectorAll('#pageContent .albumImage a[href]')) {
+        const thumbnail = anchor.querySelector('img')?.getAttribute('src');
+        const full = absolute(anchor.getAttribute('href'));
+        covers.push({ thumbnail: thumbnail ? absolute(thumbnail) : full, full });
+    }
+
     return {
         url: albumUrl,
         title: document.querySelector('#pageContent > h2')?.textContent.trim() || document.title,
         formats,
         songs,
+        covers,
     };
 }
 
-// Read the download links from the song page, by file extension
 async function readSongFiles(songUrl) {
     const AUDIO_EXTENSIONS = ['mp3', 'flac', 'ogg', 'm4a', 'aac', 'opus', 'wav'];
 
@@ -49,7 +50,6 @@ async function readSongFiles(songUrl) {
     }
     const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
 
-    // Skip links back to khinsider
     const files = {};
     for (const anchor of doc.querySelectorAll('#pageContent a[href]')) {
         let fileUrl;

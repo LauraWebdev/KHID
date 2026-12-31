@@ -10,34 +10,50 @@
 .app-list {
     display: flex;
     flex-direction: column;
-    justify-content: stretch;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    background: var(--card-bg-color);
+    border-radius: 12px;
+    box-shadow: var(--card-shadow);
     overflow: hidden;
-    border-radius: 6px;
-    gap: 2px;
 
     & .app-list-row {
-        background: var(--color-base-800);
-        transition: 0.15s ease-in-out all;
-        min-height: 55px;
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 15px;
+        min-height: 50px;
+        display: flex;
         align-items: center;
-        padding: 0 15px;
+        gap: 6px;
+        padding: 0 12px;
 
+        &:not(:first-child) {
+            border-top: 1px solid var(--card-shade-color);
+        }
+
+        & .prefix {
+            display: flex;
+            margin-right: 6px;
+        }
         & .meta {
+            flex: 1;
             display: flex;
             flex-direction: column;
             gap: 3px;
-            // Wrap long paths
+            padding: 6px 0;
             min-width: 0;
             overflow-wrap: anywhere;
+        }
+        & .suffix {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
 
-            & span:nth-child(1) {
+        &.activatable {
+            width: 100%;
+            transition: var(--transition) background;
+
+            &:hover {
+                background: color-mix(in srgb, currentColor 3%, transparent);
             }
-            & span:nth-child(2) {
-                color: var(--color-base-500);
+            &:active {
+                background: color-mix(in srgb, currentColor 8%, transparent);
             }
         }
     }

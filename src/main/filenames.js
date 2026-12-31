@@ -16,13 +16,11 @@ function sanitizeFilename(name) {
     return safe;
 }
 
-// File name from the download URL, e.g. "01. Subject Name Here.mp3"
 function fileNameFromUrl(fileUrl, fallback) {
     let name = '';
     try {
         name = decodeURIComponent(path.posix.basename(new URL(fileUrl).pathname));
     } catch {
-        // Use the fallback
     }
     return sanitizeFilename(name || fallback);
 }

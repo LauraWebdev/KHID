@@ -1,34 +1,37 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { app, BrowserWindow, Menu, shell } from 'electron';
+import { app, BrowserWindow, Menu, nativeTheme, net, shell } from 'electron';
+import { loadCover, saveCover } from './cover.js';
 import { downloadFile } from './download-file.js';
 import { DownloadQueue } from './download-queue.js';
 import { registerIpc } from './ipc.js';
 import { isWebUrl } from './khinsider/normalize.js';
 import { KhinsiderScraper } from './khinsider/scraper.js';
 import { Settings } from './settings.js';
+import { writeTags } from './tags/index.js';
 
 const APP_ID = 'media.laura.khid';
 const ROOT_DIR = fileURLToPath(new URL('../..', import.meta.url));
-// Set by "npm run dev" to load the UI from the Vite dev server
 const DEV_SERVER_URL = process.env.KHID_DEV_SERVER_URL;
 
 let mainWindow = null;
 
-function createMainWindow() {
-    // Packaged apps get their icon from the executable
+const getBackgroundColor = () => (nativeTheme.shouldUseDarkColors ? '#222226' : '#fafafb');
+
+function createMainWindow({ onStateChanged }) {
     const devIcon = path.join(ROOT_DIR, 'build', 'icon.png');
 
     mainWindow = new BrowserWindow({
-        title: 'KHInsider Downloader',
+        title: 'KHID',
         width: 850,
         height: 720,
-        minWidth: 500,
+        minWidth: 400,
         minHeight: 400,
         center: true,
         show: false,
-        backgroundColor: '#232323',
+        frame: false,
+        backgroundColor: getBackgroundColor(),
         icon: !app.isPackaged && fs.existsSync(devIcon) ? devIcon : undefined,
         webPreferences: {
             preload: path.join(ROOT_DIR, 'src', 'preload', 'preload.cjs'),
@@ -49,6 +52,9 @@ function createMainWindow() {
     });
 
     mainWindow.once('ready-to-show', () => mainWindow.show());
+    for (const event of ['maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen']) {
+        mainWindow.on(event, onStateChanged);
+    }
     mainWindow.on('closed', () => {
         mainWindow = null;
     });
@@ -74,7 +80,6 @@ if (!app.requestSingleInstanceLock()) {
     });
 
     app.whenReady().then(() => {
-        // macOS needs the default menu for the copy and paste shortcuts
         if (process.platform !== 'darwin') {
             Menu.setApplicationMenu(null);
         }
@@ -87,12 +92,19 @@ if (!app.requestSingleInstanceLock()) {
         const queue = new DownloadQueue({
             getSongFiles: (songUrl) => scraper.getSongFiles(songUrl),
             downloadFile,
+            loadCover: async (source, folder) => {
+                const cover = await loadCover(source, (url) => net.fetch(url));
+                await saveCover(cover, folder);
+                return cover;
+            },
+            writeTags,
         });
         ipc = registerIpc({ getMainWindow: () => mainWindow, settings, scraper, queue });
 
         app.on('before-quit', () => scraper.dispose());
         app.on('window-all-closed', () => app.quit());
+        nativeTheme.on('updated', () => mainWindow?.setBackgroundColor(getBackgroundColor()));
 
-        createMainWindow();
+        createMainWindow({ onStateChanged: () => ipc.sendWindowState() });
     });
 }

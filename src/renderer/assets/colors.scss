@@ -1,37 +1,45 @@
 :root {
-    --color-base-50: #f6f6f6;
-    --color-base-100: #e7e7e7;
-    --color-base-200: #d1d1d1;
-    --color-base-300: #b0b0b0;
-    --color-base-400: #888888;
-    --color-base-500: #6d6d6d;
-    --color-base-600: #5d5d5d;
-    --color-base-700: #4f4f4f;
-    --color-base-800: #343434;
-    --color-base-900: #232323;
-    --color-base-950: #111111;
+    color-scheme: light dark;
 
-    --color-primary-50: 249, 245, 255;
-    --color-primary-100: 240, 232, 255;
-    --color-primary-200: 228, 213, 255;
-    --color-primary-300: 208, 180, 254;
-    --color-primary-400: 179, 132, 252;
-    --color-primary-500: 162, 104, 248;
-    --color-primary-600: 127, 51, 234;
-    --color-primary-700: 107, 34, 206;
-    --color-primary-800: 92, 33, 168;
-    --color-primary-900: 76, 28, 135;
-    --color-primary-950: 49, 7, 100;
+    --window-bg-color: #fafafb;
+    --window-fg-color: rgb(0 0 6 / 80%);
+    --card-bg-color: #ffffff;
+    --card-shade-color: rgb(0 0 6 / 7%);
+    --dialog-bg-color: #fafafb;
+    --dialog-outline-color: transparent;
+    --dialog-backdrop-color: rgb(0 0 6 / 20%);
+    --popover-bg-color: #ffffff;
+    --toast-bg-color: #505053;
+    --toast-fg-color: #ffffff;
+    --tooltip-bg-color: rgb(0 0 6 / 80%);
+    --tooltip-fg-color: #ffffff;
 
-    --color-danger-50: 254, 242, 245;
-    --color-danger-100: 254, 229, 234;
-    --color-danger-200: 252, 207, 219;
-    --color-danger-300: 249, 168, 188;
-    --color-danger-400: 244, 120, 154;
-    --color-danger-500: 233, 53, 107;
-    --color-danger-600: 215, 39, 100;
-    --color-danger-700: 182, 26, 84;
-    --color-danger-800: 152, 25, 76;
-    --color-danger-900: 130, 25, 71;
-    --color-danger-950: 72, 9, 35;
+    --accent-bg-color: #3584e4;
+    --accent-fg-color: #ffffff;
+    --accent-color: #0461be;
+    --error-color: #c30000;
+
+    --dim-opacity: 55%;
+    --disabled-opacity: 50%;
+    --focus-ring-color: color-mix(in srgb, var(--accent-color) 50%, transparent);
+
+    --card-shadow: 0 0 0 1px rgb(0 0 6 / 3%), 0 1px 3px 1px rgb(0 0 6 / 7%), 0 2px 6px 2px rgb(0 0 6 / 3%);
+    --dialog-shadow: 0 0 14px 2px rgb(0 0 6 / 3%), 0 0 5px 2px rgb(0 0 6 / 10%), 0 0 0 1px rgb(0 0 0 / 5%);
+    --popover-shadow: 0 0 0 1px rgb(0 0 0 / 5%), 0 1px 5px 1px rgb(0 0 0 / 9%), 0 2px 14px 3px rgb(0 0 0 / 5%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --window-bg-color: #222226;
+        --window-fg-color: #ffffff;
+        --card-bg-color: rgb(255 255 255 / 8%);
+        --card-shade-color: rgb(0 0 6 / 36%);
+        --dialog-bg-color: #36363a;
+        --dialog-outline-color: rgb(255 255 255 / 7%);
+        --dialog-backdrop-color: rgb(0 0 6 / 50%);
+        --popover-bg-color: #36363a;
+
+        --accent-color: #81d0ff;
+        --error-color: #ff938c;
+    }
 }

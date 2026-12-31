@@ -1,46 +1,67 @@
 <template>
-    <div
-        class="app-list-row queue-item-row"
+    <AppListRow
+        class="queue-item-row"
         :class="`state-${queueItem.state}`"
-        :title="queueItem.error ?? undefined"
+        :title="queueItem.title"
     >
-        <div class="icon">
-            <span
-                class="ri-time-line"
-                v-if="queueItem.state === 'queued'"
-            ></span>
-            <span
-                class="ri-check-line"
-                v-if="queueItem.state === 'done'"
-            ></span>
-            <span
-                class="ri-close-line"
-                v-if="queueItem.state === 'failed'"
-            ></span>
-            <AppSpinner v-if="queueItem.state === 'downloading'" />
-        </div>
-        <div class="meta">
-            <span>{{ queueItem.title }}</span>
-            <span>{{ queueItem.soundtrackTitle }}</span>
-        </div>
-        <div
-            class="action"
-            v-show="queueItem.state === 'downloading'"
+        <template
+            v-if="queueItem.state === 'failed'"
+            #subtitle
         >
-            <div class="progress-bar">
-                <div
-                    class="value"
-                    :style="`width: ${itemProgress}%`"
-                ></div>
-            </div>
-            <span>{{ `${itemProgress.toFixed(1)}%` }}</span>
-        </div>
-    </div>
+            <span class="small error">
+                <AppIcon
+                    name="dialog-warning"
+                    :size="14"
+                />
+                <span>{{ queueItem.error }}</span>
+            </span>
+        </template>
+        <template
+            v-else-if="queueItem.state === 'downloading'"
+            #subtitle
+        >
+            <span class="progress">
+                <span
+                    class="progress-bar"
+                    role="progressbar"
+                    aria-label="Download progress"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    :aria-valuenow="itemProgress"
+                >
+                    <span
+                        class="value"
+                        :style="`width: ${queueItem.progress}%`"
+                    ></span>
+                </span>
+                <span class="small dim">{{ `${itemProgress}\u00a0%` }}</span>
+            </span>
+        </template>
+
+        <button
+            v-if="queueItem.state === 'failed'"
+            class="flat icon-button"
+            v-tooltip="'Retry'"
+            @click="retry(queueItem.id)"
+        >
+            <AppIcon name="view-refresh" />
+        </button>
+        <span
+            v-if="queueItem.state === 'done'"
+            class="done dim"
+            role="img"
+            aria-label="Downloaded"
+        >
+            <AppIcon name="object-select" />
+        </span>
+    </AppListRow>
 </template>
 
 <script setup>
-import AppSpinner from '@/components/AppSpinner.vue';
 import { computed } from 'vue';
+import AppIcon from '@/components/AppIcon.vue';
+import AppListRow from '@/components/AppListRow.vue';
+import { useQueue } from '@/lib/queue';
 
 const props = defineProps({
     queueItem: {
@@ -49,78 +70,52 @@ const props = defineProps({
     },
 });
 
-const itemProgress = computed(() => {
-    return Math.round(props.queueItem.progress * 10) / 10;
-});
+const { retry } = useQueue();
+
+const itemProgress = computed(() => Math.round(props.queueItem.progress));
 </script>
 
 <style lang="scss" scoped>
 .queue-item-row {
-    cursor: default;
-    grid-template-columns: 32px 1fr auto;
-    user-select: none;
-    -webkit-user-select: none;
-
-    & .icon {
-        width: 32px;
-        height: 32px;
+    & .error {
         display: flex;
-        justify-content: center;
         align-items: center;
-        font-size: 24px;
-        opacity: 0.6;
+        gap: 6px;
+        color: var(--error-color);
+        user-select: text;
+        -webkit-user-select: text;
     }
 
-    & .action {
+    & .progress {
         display: flex;
-        gap: 5px;
-        flex-direction: column;
         align-items: center;
+        gap: 12px;
+        padding: 3px 0 2px;
 
         & .progress-bar {
-            margin-top: 2px;
-            width: 80px;
-            height: 4px;
-            background: var(--color-base-300);
-            border-radius: 5px;
+            flex: 1;
+            height: 8px;
+            border-radius: 99px;
+            background: color-mix(in srgb, currentColor 15%, transparent);
             overflow: hidden;
 
             & .value {
-                height: 4px;
-                background: var(--color-base-500);
-                transition: 0.2s ease-in-out width;
+                display: block;
+                height: 100%;
+                border-radius: 99px;
+                background: var(--accent-bg-color);
             }
         }
-
-        & span {
-            font-size: 0.75rem;
-            font-family: monospace;
+        & .small {
+            min-width: 4ch;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
         }
     }
 
-    &.state-downloading {
-        background: var(--color-base-200);
-        color: var(--color-base-700);
-
-        & .meta {
-            & span:nth-child(2) {
-                color: var(--color-base-400);
-            }
-        }
-    }
-
-    &.state-failed {
-        background: rgba(var(--color-danger-500), 0.4);
-        color: rgb(var(--color-danger-300));
-
-        & .meta {
-            & span:nth-child(2) {
-                color: rgba(var(--color-danger-400), 0.6);
-            }
-        }
-    }
-    &.state-queued {
-        opacity: 0.4;
+    & .done {
+        display: flex;
+        padding: 0 9px;
     }
 }
 </style>

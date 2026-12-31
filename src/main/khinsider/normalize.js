@@ -1,8 +1,9 @@
 import { ALBUM_URL_PREFIX, getAlbumSlug, isSongUrl } from './album-url.js';
 
-// Validate what was read from the khinsider page
 const FORMAT_PATTERN = /^[a-z0-9]{1,8}$/;
 const MAX_SONGS = 2000;
+const MAX_COVERS = 24;
+const COVER_EXTENSION = /\.(jpe?g|png)$/i;
 const MAX_TITLE_LENGTH = 500;
 
 function cleanTitle(value) {
@@ -17,6 +18,22 @@ function isWebUrl(value) {
     } catch {
         return false;
     }
+}
+
+function isHttpsUrl(value) {
+    return isWebUrl(value) && value.startsWith('https://');
+}
+
+function isCoverUrl(value) {
+    return isHttpsUrl(value) && COVER_EXTENSION.test(new URL(value).pathname);
+}
+
+function normalizeCovers(covers) {
+    const seen = new Set();
+    return (Array.isArray(covers) ? covers : [])
+        .filter((cover) => cover && isCoverUrl(cover.full) && !seen.has(cover.full) && seen.add(cover.full))
+        .slice(0, MAX_COVERS)
+        .map((cover) => ({ thumbnail: isHttpsUrl(cover.thumbnail) ? cover.thumbnail : cover.full, full: cover.full }));
 }
 
 function normalizeAlbum(page) {
@@ -39,6 +56,7 @@ function normalizeAlbum(page) {
         title: cleanTitle(page.title) || slug,
         formats,
         songs,
+        covers: normalizeCovers(page.covers),
     };
 }
 
@@ -52,4 +70,4 @@ function normalizeSongFiles(files) {
     return result;
 }
 
-export { FORMAT_PATTERN, isWebUrl, normalizeAlbum, normalizeSongFiles };
+export { FORMAT_PATTERN, isCoverUrl, isWebUrl, normalizeAlbum, normalizeSongFiles };
