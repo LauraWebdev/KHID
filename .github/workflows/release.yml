@@ -1,0 +1,124 @@
+name: Release
+permissions:
+    contents: read
+
+on:
+    workflow_dispatch:
+    push:
+        branches:
+            - 'release/[0-9]+.[0-9]+.[0-9]+'
+
+jobs:
+    version:
+        name: Read version
+        # Only release when the branch is created, not on later pushes to it
+        if: github.event_name == 'workflow_dispatch' || github.event.created
+        runs-on: ubuntu-latest
+        outputs:
+            version: ${{ steps.version.outputs.version }}
+            tag: ${{ steps.version.outputs.tag }}
+
+        steps:
+            - name: Read version from branch name
+              id: version
+              env:
+                  BRANCH: ${{ github.ref_name }}
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  if [[ ! "$BRANCH" =~ ^release/[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                      echo "::error::Run this on a branch named release/x.y.z, not on $BRANCH"
+                      exit 1
+                  fi
+
+                  VERSION="${BRANCH#release/}"
+                  TAG="v$VERSION"
+
+                  if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent 2>/dev/null; then
+                      echo "::error::$TAG already exists"
+                      exit 1
+                  fi
+
+                  echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+                  echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+    build:
+        name: Build (${{ matrix.os }})
+        needs: version
+        runs-on: ${{ matrix.os }}
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - os: windows-latest
+                      artifact_name: windows-x64
+                      files: |
+                          release/*-setup.exe
+                          release/*-portable.exe
+                    - os: ubuntu-latest
+                      artifact_name: linux-x64
+                      files: |
+                          release/*.AppImage
+                          release/*.flatpak
+        defaults:
+            run:
+                # PowerShell splits -c.extraMetadata.version at the dot
+                shell: bash
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v7
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: lts/*
+                  cache: 'npm'
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Install Flatpak tools
+              if: runner.os == 'Linux'
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y flatpak flatpak-builder elfutils
+
+            # Versions must match build.flatpak in package.json
+            - name: Install Flatpak runtimes
+              if: runner.os == 'Linux'
+              run: |
+                  flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+                  flatpak install --user --noninteractive flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08 org.electronjs.Electron2.BaseApp//26.08
+
+            # The app version is the one from the branch name, not the one in package.json
+            - name: Build application
+              run: npm run dist -- --publish never -c.extraMetadata.version=${{ needs.version.outputs.version }}
+
+            - name: Upload artifacts
+              uses: actions/upload-artifact@v7
+              with:
+                  name: ${{ matrix.artifact_name }}
+                  path: ${{ matrix.files }}
+                  if-no-files-found: error
+                  retention-days: 5
+
+    release:
+        name: Create release
+        needs: [version, build]
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+
+        steps:
+            - name: Download artifacts
+              uses: actions/download-artifact@v8
+              with:
+                  path: artifacts
+                  merge-multiple: true
+
+            - name: Create release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  TAG: ${{ needs.version.outputs.tag }}
+              run: gh release create "$TAG" artifacts/*-setup.exe artifacts/*-portable.exe artifacts/*.AppImage artifacts/*.flatpak --target "$GITHUB_SHA" --title "$TAG" --generate-notes

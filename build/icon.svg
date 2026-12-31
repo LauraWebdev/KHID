@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+    <defs>
+        <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#62a0ea" />
+            <stop offset="1" stop-color="#1c71d8" />
+        </linearGradient>
+        <linearGradient id="disc" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" />
+            <stop offset="1" stop-color="#deddda" />
+        </linearGradient>
+        <clipPath id="case-side">
+            <rect x="12" y="12" width="104" height="104" rx="8" />
+        </clipPath>
+        <clipPath id="case-front">
+            <rect x="12" y="12" width="104" height="98" rx="8" />
+        </clipPath>
+    </defs>
+
+    <!-- Case -->
+    <rect x="12" y="12" width="104" height="104" rx="8" fill="#9a9996" />
+    <rect x="12" y="12" width="104" height="98" rx="8" fill="#deddda" />
+
+    <!-- Spine -->
+    <rect x="12" y="12" width="16" height="104" fill="#5e5c64" clip-path="url(#case-side)" />
+    <rect x="12" y="12" width="16" height="98" fill="#77767b" clip-path="url(#case-front)" />
+    <rect x="17" y="22" width="6" height="4" rx="2" fill="#3d3846" />
+    <rect x="17" y="96" width="6" height="4" rx="2" fill="#3d3846" />
+
+    <!-- Cover -->
+    <rect x="34" y="18" width="76" height="86" rx="4" fill="url(#cover)" />
+
+    <!-- Disc -->
+    <circle cx="72" cy="63" r="28" fill="#1a5fb4" />
+    <circle cx="72" cy="61" r="28" fill="url(#disc)" />
+    <circle cx="72" cy="61" r="11" fill="#c0bfbc" />
+    <circle cx="72" cy="61" r="5" fill="#1a5fb4" />
+</svg>
