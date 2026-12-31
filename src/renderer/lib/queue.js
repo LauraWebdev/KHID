@@ -15,7 +15,7 @@ function notifyFailure(item) {
 
     showToast({
         key: 'download-failed',
-        text: failures === 1 ? `Couldn\'t download “${item.title}”` : `${failures} downloads failed`,
+        text: failures === 1 ? `Couldn't download “${item.title}”` : `${failures} downloads failed`,
         action: { label: 'Retry', run: failures === 1 ? () => retry(item.id) : retryFailed },
         dismissed: () => (failures = 0),
     });

@@ -32,7 +32,7 @@ async function getWindowControls(platform = process.platform) {
         return { start: [], end: BUTTONS };
     }
     const controls = parseButtonLayout(await readGnomeButtonLayout());
-    
+
     return controls.start.includes('close') || controls.end.includes('close') ? controls : { ...controls, end: [...controls.end, 'close'] };
 }
 

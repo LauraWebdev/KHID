@@ -11,7 +11,7 @@ async function writeMp3Tags(filePath, tags, cover) {
         frames.year = recordingTime.slice(0, 4);
     }
     if (cover) frames.image = cover.data;
-    
+
     await NodeID3.Promise.update(frames, filePath);
 }
 

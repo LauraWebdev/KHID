@@ -71,7 +71,7 @@ class KhinsiderScraper {
                     throw new KhinsiderError('song-page', `The song page answered with HTTP ${result?.status ?? '?'}`);
                 }
             }
-            throw new KhinsiderError('song-page', 'Couldn\'t read the song page');
+            throw new KhinsiderError('song-page', "Couldn't read the song page");
         });
     }
 
@@ -181,7 +181,7 @@ class KhinsiderScraper {
                     throw new KhinsiderError('cancelled', 'The khinsider check was cancelled');
                 }
                 if (loadError) {
-                    throw new KhinsiderError('network', `Couldn\'t reach khinsider (${loadError})`);
+                    throw new KhinsiderError('network', `Couldn't reach khinsider (${loadError})`);
                 }
 
                 const state = navigated ? await this.#run(probePage).catch(() => 'loading') : 'loading';
@@ -203,7 +203,7 @@ class KhinsiderScraper {
                         this.#onVerification(true);
                     }
                     if (Date.now() - blockedSince > VERIFICATION_TIMEOUT) {
-                        throw new KhinsiderError('blocked', 'khinsider didn\'t let KHID in. Try again in a moment');
+                        throw new KhinsiderError('blocked', "khinsider didn't let KHID in. Try again in a moment");
                     }
                 } else if (!verifying && Date.now() - startedAt > LOAD_TIMEOUT) {
                     throw new KhinsiderError('timeout', 'khinsider took too long to answer');

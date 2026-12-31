@@ -92,7 +92,7 @@ function registerIpc({ getMainWindow, settings, scraper, queue }) {
             if (error instanceof KhinsiderError) {
                 return { ok: false, code: error.code, message: error.message };
             }
-            return { ok: false, code: 'error', message: 'Couldn\'t load the album' };
+            return { ok: false, code: 'error', message: "Couldn't load the album" };
         }
     });
 

@@ -329,7 +329,7 @@ const handleLoadAlbum = async () => {
         }
     } catch (error) {
         console.error(error);
-        errorMessage.value = 'Couldn\'t load the album';
+        errorMessage.value = "Couldn't load the album";
     }
 
     loading.value = false;
@@ -411,7 +411,7 @@ const handleAddToQueue = async () => {
         }
     } catch (error) {
         console.error(error);
-        errorMessage.value = 'Couldn\'t add the songs to the queue';
+        errorMessage.value = "Couldn't add the songs to the queue";
     }
 
     addingToQueue.value = false;

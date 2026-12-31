@@ -42,7 +42,7 @@ function readCover(cover) {
     if (!isCoverUrl(cover) && !isCoverDataUrl(cover)) {
         throw new InvalidQueueRequestError('`cover` must be a JPEG or PNG image');
     }
-    
+
     return { source: cover, image: null };
 }
 
@@ -202,7 +202,7 @@ class DownloadQueue extends EventEmitter {
                 await this.#writeTags(destination, item.format, item.tags ?? {}, cover);
             } catch (error) {
                 console.error(`[DownloadQueue] Tags: ${error.message}`);
-                throw new Error('The song was downloaded, but its tags couldn\'t be written', { cause: error });
+                throw new Error("The song was downloaded, but its tags couldn't be written", { cause: error });
             }
         }
     }

@@ -17,10 +17,11 @@ function sanitizeFilename(name) {
 }
 
 function fileNameFromUrl(fileUrl, fallback) {
-    let name = '';
+    let name;
     try {
         name = decodeURIComponent(path.posix.basename(new URL(fileUrl).pathname));
     } catch {
+        name = '';
     }
     return sanitizeFilename(name || fallback);
 }
